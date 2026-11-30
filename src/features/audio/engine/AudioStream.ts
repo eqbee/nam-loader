@@ -61,9 +61,16 @@ export class AudioStream {
     this.inputVolumeGainNode = context.createGain()
     this.outputVolumeGainNode = context.createGain()
 
+    const namNode = this.audioEngine?.namNode
+
     source.connect(this.inputVolumeGainNode)
-    // TODO - amp, EQ, etc nodes go here
-    this.inputVolumeGainNode.connect(this.outputVolumeGainNode)
+    if (namNode) {
+      this.inputVolumeGainNode.connect(namNode)
+      namNode.connect(this.outputVolumeGainNode)
+    } else {
+      this.inputVolumeGainNode.connect(this.outputVolumeGainNode)
+    }
+    // TODO - EQ, etc nodes go here
     this.outputVolumeGainNode.connect(context.destination)
     this.audioStreamSource = source
   }
