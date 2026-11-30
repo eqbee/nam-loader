@@ -13,8 +13,8 @@ export function AmplifierPanel({ onNamEnable, onSelectNamId }: AmplifierPanelPro
   const [isNamEnabled, setIsNamEnabled] = useState(false)
   const [selectedNamId, setSelectedNamId] = useState<number>(DEFAULT_NAM_PRESET_ID)
 
-  function toggleNamEnabled() {
-    if (isNamEnabled) {
+  function toggleNamEnabled(enable: boolean) {
+    if (!enable) {
       onNamEnable(false)
     } else if (selectedNamId) { // If a model is already selected, pass it
       onNamEnable(true, selectedNamId)
@@ -35,7 +35,7 @@ export function AmplifierPanel({ onNamEnable, onSelectNamId }: AmplifierPanelPro
   return (
     <>
       <div className="flex flex-row space-x-2">
-        <Switch id="power-switch" checked={isNamEnabled} onCheckedChange={toggleNamEnabled}></Switch>
+        <Switch id="power-switch" checked={isNamEnabled} onCheckedChange={(checked) => toggleNamEnabled(checked)}></Switch>
         <Label htmlFor="power-switch">Power</Label>
       </div>
       <div>

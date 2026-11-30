@@ -114,13 +114,15 @@ export function AudioConsole() {
   }
 
   async function enableNamEngine(enabled: boolean, modelId?: number) {
-    if (audioEngine?.current) {
-      await audioEngine.current.enableNamNode(enabled, modelId)
+    const engine = await getAudioEngine()
+    if (engine) {
+      await engine.enableNamNode(enabled, modelId)
     }
   }
   async function setNamModel(modelId: number) {
-    if (audioEngine?.current) {
-      await audioEngine.current.setNamModel(modelId)
+    const engine = await getAudioEngine()
+    if (engine) {
+      await engine.setNamModel(modelId)
     }
   }
 
