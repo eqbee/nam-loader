@@ -3,6 +3,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Slider } from "@/components/ui/slider"
 import { useState } from "react"
 import { DEFAULT_OUTPUT_VOLUME_DB, OUTPUT_MIN_VOLUME_DB, OUTPUT_MAX_VOLUME_DB, OUTPUT_VOLUME_STEP_DB } from "../engine/AudioVolume"
+import { Label } from "@/components/ui/label"
 
 type OutputPanelProps = {
   canSelectOutputDevices: boolean | undefined
@@ -39,9 +40,10 @@ export function OutputPanel({ canSelectOutputDevices, outputDevices, isLoadingOu
   return (
     <>
       <Button onClick={toggleMute}>{isMuted ? 'Unmute' : 'Mute'}</Button>
+      <Label htmlFor="output-volume">Output volume</Label>
       <Slider
+        id="output-volume"
         disabled={isMuted}
-        defaultValue={DEFAULT_OUTPUT_VOLUME_DB}
         value={currentVolumeDb}
         onValueChange={(value) => setVolume(value as number)}
         min={OUTPUT_MIN_VOLUME_DB}

@@ -36,6 +36,7 @@ export class AudioStream {
     // If stream is active, end it and start a new stream with the new deviceId
     if (this.isAudioStreamActive) {
       this.endAudioStream()
+      // TODO - add error check if new stream is not able to start
       this.startAudioStream()
     }
   }

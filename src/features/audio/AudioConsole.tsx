@@ -42,6 +42,7 @@ export function AudioConsole() {
   }
 
   async function playDemoLoop(url: string, finishPlayback: () => void) {
+    // TODO - apply input/output volumes on start
     const playback = getAudioPlayback(url, finishPlayback)
     if (playback) {
       try {
@@ -59,6 +60,7 @@ export function AudioConsole() {
   }
 
   async function startAudioStream() {
+    // TODO - apply input/output volumes on start
     const stream = getAudioStream()
     if (stream) {
       try {
@@ -131,6 +133,9 @@ export function AudioConsole() {
           onMuteOutputVolume={muteOutputVolume}
           onSetAudioOutputDeviceId={(deviceId) => setAudioOutputDeviceId(deviceId)}
         ></OutputPanel>
+        { error && (
+          <div>Error: {error}</div>
+        )}
       </div>
     </>
   )

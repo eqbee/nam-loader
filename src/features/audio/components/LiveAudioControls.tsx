@@ -9,7 +9,7 @@ type LiveAudioControlsProps = {
   isLoadingInputDevices: boolean
   onRefreshInputDevices: () => void
   onStartAudioStream: (deviceId: string | null) => Promise<void>
-  onEndAudioStream: () => void
+  // onEndAudioStream: () => void
   onSetAudioStreamDeviceId: (deviceId: string | null) => void
 }
 
@@ -19,7 +19,7 @@ export function LiveAudioControls({
   isLoadingInputDevices,
   onRefreshInputDevices,
   onStartAudioStream,
-  onEndAudioStream,
+  // onEndAudioStream,
   onSetAudioStreamDeviceId,
 }: LiveAudioControlsProps) {
   const [selectedInput, setSelectedInput] = useState<string | null>(null)

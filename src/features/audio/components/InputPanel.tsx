@@ -28,7 +28,7 @@ type InputPanelProps = {
   onRefreshInputDevices: () => void
   onPlayDemoLoop: (demoUrl: string, finishPlayback: () => void) => Promise<void>,
   onStopDemoLoop: () => void
-  onStartAudioStream: () => Promise<void>
+  onStartAudioStream: (deviceId: string | null) => Promise<void>
   onEndAudioStream: () => void
   onSetAudioStreamDeviceId: (deviceId: string | null) => Promise<void>
   onInputVolumeChange: (volume: number) => void
@@ -56,7 +56,7 @@ export function InputPanel({
     }
     if (status === 'granted') {
       onRefreshInputDevices()
-      onStartAudioStream()
+      onStartAudioStream(null) // start with default input device
     }
   }
 
@@ -104,20 +104,24 @@ export function InputPanel({
             inputDevices={inputDevices}
             isLoadingInputDevices={isLoadingInputDevices}
             onRefreshInputDevices={onRefreshInputDevices}
-            onStartAudioStream={onStartAudioStream}
-            onEndAudioStream={onEndAudioStream}
+            onStartAudioStream={(deviceId) => onStartAudioStream(deviceId)}
+            // onEndAudioStream={onEndAudioStream}
             onSetAudioStreamDeviceId={(deviceId) => onSetAudioStreamDeviceId(deviceId)}
           ></LiveAudioControls>
         )}
       </div>
+      <Label htmlFor="input-volume">Input volume</Label>
       <Slider
-        defaultValue={DEFAULT_INPUT_VOLUME_DB}
+        id="input-volume"
         onValueChange={(value) => setVolume(value as number)}
         value={currentVolumeDb}
         min={INPUT_MIN_VOLUME_DB}
         max={INPUT_MAX_VOLUME_DB}
         step={INPUT_VOLUME_STEP_DB}
       />
+      {error && (
+        <div>Error: {error}</div>
+      )}
     </>
   )
 }

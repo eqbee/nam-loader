@@ -1,5 +1,5 @@
 import type { AudioEngine } from "@/features/audio/engine/AudioEngine";
-import { AudioVolume, DEFAULT_INPUT_VOLUME_DB, DEFAULT_OUTPUT_VOLUME_DB } from "./AudioVolume";
+import { AudioVolume } from "./AudioVolume";
 
 export class AudioPlayback {
   private audioBuffer: AudioBuffer | null = null
