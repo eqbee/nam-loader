@@ -21,7 +21,7 @@ export function AmplifierPanel({ onNamEnable, onSelectNamId }: AmplifierPanelPro
     } else {
       onNamEnable(true)
     }
-    setIsNamEnabled(!isNamEnabled)    
+    setIsNamEnabled(enable)    
 
   }
   function selectNamId(value: number | null) {
@@ -41,7 +41,7 @@ export function AmplifierPanel({ onNamEnable, onSelectNamId }: AmplifierPanelPro
       <div>
         <Select items={NAM_PRESET_OPTIONS} value={selectedNamId} onValueChange={(value) => selectNamId(value)} disabled={!isNamEnabled}>
           <SelectTrigger>
-            <SelectValue placeholder="Output device" />
+            <SelectValue placeholder="Amplifier model" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
