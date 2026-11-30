@@ -5,6 +5,7 @@ import { AudioPlayback } from "@/features/audio/engine/AudioPlayback";
 import { useAudioDevices } from "./hooks/useAudioDevices";
 import { AudioStream } from "./engine/AudioStream";
 import { OutputPanel } from "./components/OutputPanel";
+import { AmplifierPanel } from "./components/AmplifierPanel";
 
 export function AudioConsole() {
   const audioEngine = useRef<AudioEngine | null>(null)
@@ -13,27 +14,27 @@ export function AudioConsole() {
   const { inputDevices, outputDevices, refreshDevices, isLoadingAudioDevices, error } = useAudioDevices()
   const [canSelectOutputDevice, setCanSelectOutputDevice] = useState<boolean>(false)
 
-  function getAudioEngine(): AudioEngine {
+  async function getAudioEngine(): Promise<AudioEngine> {
     let currentEngine = audioEngine.current
     if (!currentEngine) {
-      currentEngine = new AudioEngine();
+      currentEngine = await AudioEngine.create();
       audioEngine.current = currentEngine
       setCanSelectOutputDevice(currentEngine.canChangeOutputDevices)
     }
     return currentEngine
   }
-  function getAudioPlayback(sourceUrl: string = '', finishPlayback: () => void = () => { }): AudioPlayback | null {
+  async function getAudioPlayback(sourceUrl: string = '', finishPlayback: () => void = () => { }): Promise<AudioPlayback | null> {
     const currentAudioPlayback = audioPlayback?.current
-    const currentAudioEngine = getAudioEngine()
+    const currentAudioEngine = await getAudioEngine()
     if (!currentAudioPlayback || sourceUrl?.length > 0 ? currentAudioPlayback?.playbackSourceUrl !== sourceUrl : false) {
       const playback = new AudioPlayback(currentAudioEngine, sourceUrl, finishPlayback)
       audioPlayback.current = playback
     }
     return audioPlayback.current
   }
-  function getAudioStream(): AudioStream | null {
+  async function getAudioStream(): Promise<AudioStream | null> {
     const currentAudioStream = audioStream?.current
-    const currentAudioEngine = getAudioEngine()
+    const currentAudioEngine = await getAudioEngine()
     if (!currentAudioStream) {
       const stream = new AudioStream(currentAudioEngine);
       audioStream.current = stream
@@ -43,7 +44,7 @@ export function AudioConsole() {
 
   async function playDemoLoop(url: string, finishPlayback: () => void) {
     // TODO - apply input/output volumes on start
-    const playback = getAudioPlayback(url, finishPlayback)
+    const playback = await getAudioPlayback(url, finishPlayback)
     if (playback) {
       try {
         await playback.play(true)
@@ -52,8 +53,8 @@ export function AudioConsole() {
       }
     }
   }
-  function stopDemoLoop() {
-    const playback = getAudioPlayback()
+  async function stopDemoLoop() {
+    const playback = await getAudioPlayback()
     if (playback) {
       playback.stop()
     }
@@ -62,7 +63,7 @@ export function AudioConsole() {
   async function startAudioStream() {
     // TODO - apply input/output volumes on start
     // TODO - set initial deviceId if exists
-    const stream = getAudioStream()
+    const stream = await getAudioStream()
     if (stream) {
       try {
         await stream.startAudioStream()
@@ -71,8 +72,8 @@ export function AudioConsole() {
       }
     }
   }
-  function endAudioStream() {
-    const stream = getAudioStream()
+  async function endAudioStream() {
+    const stream = await getAudioStream()
     if (stream) {
       stream.endAudioStream()
     }
@@ -112,6 +113,17 @@ export function AudioConsole() {
     }
   }
 
+  async function enableNamEngine(enabled: boolean, modelId?: number) {
+    if (audioEngine?.current) {
+      await audioEngine.current.enableNamNode(enabled, modelId)
+    }
+  }
+  async function setNamModel(modelId: number) {
+    if (audioEngine?.current) {
+      await audioEngine.current.setNamModel(modelId)
+    }
+  }
+
   return (
     <>
       <div className="flex flex-col gap-3">
@@ -126,6 +138,10 @@ export function AudioConsole() {
           onSetAudioStreamDeviceId={(deviceId) => setAudioStreamInputDeviceId(deviceId)}
           onInputVolumeChange={(volume) => setInputVolumeDb(volume)}
         ></InputPanel>
+        <AmplifierPanel
+          onNamEnable={(enabled, modelId) => enableNamEngine(enabled, modelId)}
+          onSelectNamId={(namId) => setNamModel(namId)}
+        ></AmplifierPanel>
         <OutputPanel
           canSelectOutputDevices={canSelectOutputDevice}
           outputDevices={outputDevices}

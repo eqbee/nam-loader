@@ -1,11 +1,11 @@
 export const DEFAULT_INPUT_VOLUME_DB = 0
-export const INPUT_MIN_VOLUME_DB = -60
-export const INPUT_MAX_VOLUME_DB = 0
+export const INPUT_MIN_VOLUME_DB = -24
+export const INPUT_MAX_VOLUME_DB = 24
 export const INPUT_VOLUME_STEP_DB = 1
 
-export const DEFAULT_OUTPUT_VOLUME_DB = -12
+export const DEFAULT_OUTPUT_VOLUME_DB = -6
 export const OUTPUT_MIN_VOLUME_DB = -60
-export const OUTPUT_MAX_VOLUME_DB = 0
+export const OUTPUT_MAX_VOLUME_DB = 12
 export const OUTPUT_VOLUME_STEP_DB = 1
 
 const VOLUME_CHANGE_TIME_CONSTANT = 0.02
