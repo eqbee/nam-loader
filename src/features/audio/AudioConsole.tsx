@@ -61,6 +61,7 @@ export function AudioConsole() {
 
   async function startAudioStream() {
     // TODO - apply input/output volumes on start
+    // TODO - set initial deviceId if exists
     const stream = getAudioStream()
     if (stream) {
       try {
