@@ -23,7 +23,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      # The NAM package declares a React 18 peer for its unused UI; this app uses only its engine.
+      - run: npm ci --legacy-peer-deps
       - run: npm run lint
       - run: npm run build
 
