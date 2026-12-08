@@ -1,40 +1,54 @@
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import demoUrl from '../../../assets/demo.wav'
+import { useAudioConsole } from "../AudioConsoleContext"
+import { toast } from "@/components/ui/toast"
 
-type DemoControlsProps = {
-  onPlayDemoLoop: (demoUrl: string, finishPlayback: () => void) => Promise<void>,
-  onStopDemoLoop: () => void
-}
-
-export function DemoControls({ onPlayDemoLoop, onStopDemoLoop }: DemoControlsProps) {
+export function DemoControls() {
+  const { isPending, getAudioEngine } = useAudioConsole()
   const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-
-  function finishPlayback() {
-    setIsPlaying(false)
-    setIsLoading(false)
-  }
 
   async function play() {
     setIsLoading(true)
     try {
-      await onPlayDemoLoop(demoUrl, finishPlayback)
+      const engine = await getAudioEngine()
+      await engine?.playDemo(demoUrl)
       setIsPlaying(true)
-    } catch (error) {
-      console.error('Error with audio playback:', error)
+    } catch (err) {
+      toast.add({
+        type: "error",
+        description: "Error starting demo playback.",
+        priority: "high",
+      })
+      console.error('Error starting demo playback:', err instanceof Error ? err.message : 'no additional info')
+      setIsPlaying(false)
     } finally {
       setIsLoading(false)
     }
   }
-  function stop() {
-    onStopDemoLoop()
-    setIsPlaying(false)
+
+  async function stop() {
+    try {
+      setIsLoading(true)
+      const engine = await getAudioEngine()
+      engine?.stopDemoPlayback()
+      setIsPlaying(false)
+    } catch (err) {
+      toast.add({
+        type: "error",
+        description: "Error stopping demo playback.",
+        priority: "high",
+      })
+      console.error('Error stopping demo playback:', err instanceof Error ? err.message : 'no additional info')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
     <>
-      <Button onClick={isPlaying ? stop : play} disabled={isLoading}>{isPlaying ? 'Stop' : 'Play'}</Button>
+      <Button onClick={isPlaying ? stop : play} disabled={isLoading || isPending}>{isPlaying ? 'Stop' : 'Play'}</Button>
     </>
   )
 }
