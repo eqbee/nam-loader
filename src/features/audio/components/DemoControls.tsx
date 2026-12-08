@@ -30,6 +30,7 @@ export function DemoControls() {
 
   async function stop() {
     try {
+      setIsLoading(true)
       const engine = await getAudioEngine()
       engine?.stopDemoPlayback()
       setIsPlaying(false)
@@ -40,7 +41,6 @@ export function DemoControls() {
         priority: "high",
       })
       console.error('Error stopping demo playback:', err instanceof Error ? err.message : 'no additional info')
-      setIsPlaying(true)
     } finally {
       setIsLoading(false)
     }
