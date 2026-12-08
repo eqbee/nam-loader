@@ -200,7 +200,18 @@ async function postOrUpdateReview(apiBase, githubHeaders, prNumber, review) {
     body: JSON.stringify({ body: commentBody }),
   });
   if (!response.ok) {
-    throw new Error(`Could not post the review comment (GitHub API ${response.status}).`);
+    const errorBody = await response.text();
+    const acceptedPermissions = response.headers.get("x-accepted-github-permissions");
+    const permissionDetails = acceptedPermissions
+      ? ` Accepted permissions: ${acceptedPermissions}.`
+      : "";
+    const responseDetails = errorBody
+      ? ` Response: ${errorBody.slice(0, MAX_ERROR_CHARS)}`
+      : "";
+    const action = existing ? "update" : "post";
+    throw new Error(
+      `Could not ${action} the review comment (GitHub API ${response.status}).${permissionDetails}${responseDetails}`,
+    );
   }
 }
 
