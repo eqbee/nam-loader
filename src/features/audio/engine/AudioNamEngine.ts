@@ -42,10 +42,14 @@ export class AudioNamEngine {
       // Keep existing nam model loaded
       return
     }
-    const response = await fetch(namUrl)
-    const modelJson = await response.text()
 
-    await namNode.loadModel(modelJson)
+    try {
+      const response = await fetch(namUrl)
+      const modelJson = await response.text()
+      await namNode.loadModel(modelJson)
+    } catch (err) {
+      console.error('Error loading nam model', err instanceof Error ? err.message : 'no additional info')
+    }
   }
   static async disposeNamNode(namNode: NamNode) {
     await namNode?.dispose()
