@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 export function useAudioDevices() {
   const [inputDevices, setInputDevices] = useState<MediaDeviceInfo[]>([])
@@ -7,7 +7,7 @@ export function useAudioDevices() {
   const [error, setError] = useState<string | null>(null)
 
   // Requesting mediaDevices should be tied to user interaction (button press, etc)
-  async function refreshDevices() {
+  const refreshDevices = useCallback(async () => {
     setIsLoadingAudioDevices(true)
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -20,7 +20,7 @@ export function useAudioDevices() {
       setError(error instanceof Error ? error.message : 'Error Loading media devices')
     }
     setIsLoadingAudioDevices(false)
-  }
+  }, [])
 
   return { inputDevices, outputDevices, refreshDevices, isLoadingAudioDevices, error }
 }

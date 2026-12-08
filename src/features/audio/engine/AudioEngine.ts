@@ -1,5 +1,7 @@
 import type { NamNode } from "neural-amp-modeler-wasm/engine"
 import { AudioNamEngine } from "./AudioNamEngine"
+import { AudioSource, type AudioInputMode } from "./AudioSource"
+import { AudioSignalChain } from "./AudioSignalChain"
 
 type AudioContextWithOutputSelect = AudioContext & {
   // Limited browser support for setting an output device
@@ -7,19 +9,23 @@ type AudioContextWithOutputSelect = AudioContext & {
   setSinkId: (deviceId: string) => Promise<void>
 }
 
-export class AudioEngine {
-  private _audioContext: AudioContext | AudioContextWithOutputSelect | null = null
-  private _canChangeOutputDevice: boolean = false
-  private _namNode: NamNode | null = null
+export interface AudioEngineInitOptions {
+  namModelId?: number
+  outputDeviceId?: string | null
+  inputVolume?: number
+  outputVolume?: number
+}
 
-  get audioContext(): AudioContext | null {
-    return this._audioContext
-  }
+export class AudioEngine {
+  private audioContext: AudioContext | AudioContextWithOutputSelect | null = null
+  private audioSource: AudioSource = new AudioSource()
+  private audioSignalChain: AudioSignalChain = new AudioSignalChain()
+  private namNode: NamNode | null = null
+  private _canChangeOutputDevice: boolean = false
+  private isDisposed = false
+  
   get canChangeOutputDevices(): boolean {
     return this._canChangeOutputDevice
-  }
-  get namNode(): NamNode | null {
-    return this._namNode
   }
 
   private doesBrowserSupportOutputSelection(context: AudioContext): boolean {
@@ -27,13 +33,13 @@ export class AudioEngine {
   }
 
   private async initializeAudioContext() {
-    const context = new AudioContext()
+    const context = new AudioContext({ latencyHint: 'interactive' })
     this._canChangeOutputDevice = this.doesBrowserSupportOutputSelection(context)
-    this._audioContext = this._canChangeOutputDevice ? context as AudioContextWithOutputSelect : context
+    this.audioContext = this._canChangeOutputDevice ? context as AudioContextWithOutputSelect : context
   }
-  private async initializeNamNode() {
-    if (this._audioContext && !this._namNode) {
-      this._namNode = await AudioNamEngine.createNamNode(this._audioContext)
+  private async initializeNamNode(modelId?: number) {
+    if (this.audioContext && !this.namNode) {
+      this.namNode = await AudioNamEngine.createNamNode(this.audioContext, modelId)
     }
   }
 
@@ -41,26 +47,80 @@ export class AudioEngine {
     const engine = new AudioEngine()
     await engine.initializeAudioContext()
     await engine.initializeNamNode()
+    engine.audioSignalChain?.initializeSignalChain(engine.audioContext, engine.namNode)
     return engine
   }
 
-  async setOutputDeviceId(deviceId: string | null) {
-    if (!this._audioContext || !this._canChangeOutputDevice) {
+  async dispose() {
+    if (this.isDisposed) {
       return
     }
-    await (this._audioContext as AudioContextWithOutputSelect).setSinkId(deviceId ?? '')
+
+    this.isDisposed = true
+    if (this.namNode) {
+      await AudioNamEngine.disposeNamNode(this.namNode)
+      this.namNode = null
+    }
+
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      await this.audioContext.close()
+      this.audioContext = null
+    }
+  }
+
+  async setOutputDeviceId(deviceId: string | null) {
+    if (!this.audioContext || !this._canChangeOutputDevice) {
+      return
+    }
+    await (this.audioContext as AudioContextWithOutputSelect).setSinkId(deviceId ?? '')
   }
 
   async setNamModel(modelId: number) {
-    if (!this._namNode) {
+    if (!this.namNode) {
       return
     }
-    await AudioNamEngine.loadNamModel(this._namNode, modelId)
+    await AudioNamEngine.loadNamModel(this.namNode, modelId)
   }
-  async enableNamNode(enabled: boolean, modelId?: number) {
-    if (!this._namNode) {
-      return
+
+  private async playSource(inputMode: AudioInputMode) {
+    if (this.audioContext && this.audioSource) {
+      await this.audioSource.loadSource(this.audioContext, inputMode)
+      this.audioSignalChain.playSource(this.audioSource.sourceNode)
     }
-    await AudioNamEngine.toggleNamNode(this._namNode, enabled, modelId)
+  }
+
+  async playDemo(sourceUrl: string) {
+    if (this.audioContext && this.audioSource) {
+      await this.audioSource.loadAudioBuffer(this.audioContext, sourceUrl)
+      this.playSource('demo')
+    }
+  }
+
+  async stopDemoPlayback() {
+    this.audioSignalChain?.stopSource()
+  }
+
+  async startStream(inputDeviceId: string | null) {
+    if (this.audioContext && this.audioSource) {
+      await this.audioSource.loadMediaStream(inputDeviceId)
+      this.playSource('live')
+    }
+  }
+
+  async endStream() {
+    this.audioSignalChain?.stopSource()
+    this.audioSource?.disposeStream()
+  }
+
+  setInputVolume(linearGain: number) {
+    if (this.audioContext && linearGain >= 0) {
+      this.audioSignalChain?.setInputVolume(this.audioContext, linearGain)
+    }
+  }
+
+  setOutputVolume(linearGain: number) {
+    if (this.audioContext && linearGain >= 0) {
+      this.audioSignalChain?.setOutputVolume(this.audioContext, linearGain)
+    }
   }
 }

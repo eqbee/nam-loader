@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 const MICROPHONE_PERMISSION: PermissionDescriptor = { name: 'microphone' }
 
@@ -26,7 +26,7 @@ export function useAudioPermissions() {
     }
   }, [permissionStatus])
 
-  async function queryMicrophonePermission(): Promise<MicrophonePermissionStatus | null> {
+  const queryMicrophonePermission = useCallback(async (): Promise<MicrophonePermissionStatus | null> => {
     let micPermissionStatus: MicrophonePermissionStatus = 'unsupported'
     if (typeof navigator === 'undefined' || typeof navigator.permissions?.query !== 'function') {
       setMicrophonePermissionStatus(micPermissionStatus)
@@ -48,7 +48,7 @@ export function useAudioPermissions() {
       setError(error instanceof Error ? error.message : 'Error fetching microphone access')
     }
     return micPermissionStatus
-  }
+  }, [])
 
-  return { microphonePermissionStatus, queryMicrophonePermission, error }
+  return { microphonePermissionStatus, queryMicrophonePermission, microphonePermissionError: error }
 }

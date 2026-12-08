@@ -1,59 +1,52 @@
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 import { DEFAULT_NAM_PRESET_ID, NAM_PRESET_OPTIONS } from "../engine/AudioNamEngine";
+import { useAudioConsole } from "../AudioConsoleContext";
+import { toast } from "@/components/ui/toast";
 
-type AmplifierPanelProps = {
-  onNamEnable: (enabled: boolean, modelId?: number) => void
-  onSelectNamId: (modelId: number) => void
-}
+export function AmplifierPanel() {
+  const { isPending, getAudioEngine } = useAudioConsole()
 
-export function AmplifierPanel({ onNamEnable, onSelectNamId }: AmplifierPanelProps) {
-  const [isNamEnabled, setIsNamEnabled] = useState(false)
-  const [selectedNamId, setSelectedNamId] = useState<number>(DEFAULT_NAM_PRESET_ID)
+  const [selectedModelId, setSelectedModelId] = useState<number>(DEFAULT_NAM_PRESET_ID)
 
-  function toggleNamEnabled(enable: boolean) {
-    if (!enable) {
-      onNamEnable(false)
-    } else if (selectedNamId) { // If a model is already selected, pass it
-      onNamEnable(true, selectedNamId)
-    } else {
-      onNamEnable(true)
-    }
-    setIsNamEnabled(enable)    
-
-  }
-  function selectNamId(value: number | null) {
+  async function setModelId(value: number | null) {
     if (!value) {
       return
     }
-    setSelectedNamId(value)
-    onSelectNamId(value)
+
+    const currentValue = selectedModelId
+    try {
+      setSelectedModelId(value)
+      const engine = await getAudioEngine()
+      await engine?.setNamModel(value)
+    } catch (err) {
+      // user-facing error message
+      toast.add({
+        type: "error",
+        description: "Error loading amp model",
+        priority: "high",
+      })
+      console.error('Error loading nam file:', err instanceof Error ? err.message : 'no additional info')
+      setSelectedModelId(currentValue)
+    }
   }
 
   return (
-    <>
-      <div className="flex flex-row space-x-2">
-        <Switch id="power-switch" checked={isNamEnabled} onCheckedChange={(checked) => toggleNamEnabled(checked)}></Switch>
-        <Label htmlFor="power-switch">Power</Label>
-      </div>
-      <div>
-        <Select items={NAM_PRESET_OPTIONS} value={selectedNamId} onValueChange={(value) => selectNamId(value)} disabled={!isNamEnabled}>
-          <SelectTrigger>
-            <SelectValue placeholder="Amplifier model" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {NAM_PRESET_OPTIONS?.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-    </>
+    <div>
+      <Select items={NAM_PRESET_OPTIONS} value={selectedModelId} onValueChange={(value) => setModelId(value)} disabled={isPending}>
+        <SelectTrigger>
+          <SelectValue placeholder="Amplifier model" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {NAM_PRESET_OPTIONS?.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
