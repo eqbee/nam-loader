@@ -39,23 +39,11 @@ export function AmplifierPanel() {
 
   async function setEqBandGain(band: EqBand, gainDb: number) {
     if (band) {
+      const currentEqBandValue = getCurrentEqBandValue(band) ?? EQ_DEFAULT_VALUE
+      onEqBandValueChange(band, gainDb)
       try {
         const engine = await getAudioEngine()
         engine?.setEqGain(band, gainDb)
-        switch (band) {
-          case 'low':
-            setCurrentBassDb(gainDb)
-            return
-          case 'mid':
-            setCurrentMidsDb(gainDb)
-            return
-          case 'high':
-            setCurrentHighDb(gainDb)
-            return
-          default:
-            // do nothing
-            return
-        }
       } catch (err) {
         // user-facing error message
         toast.add({
@@ -64,7 +52,39 @@ export function AmplifierPanel() {
           priority: "high",
         })
         console.error('Error setting EQ value:', err instanceof Error ? err.message : 'no additional info')
+        // revert to last known value
+        onEqBandValueChange(band, currentEqBandValue)
       }
+    }
+  }
+
+  function onEqBandValueChange(band: EqBand, gainDb: number) {
+    switch (band) {
+      case 'low':
+        setCurrentBassDb(gainDb)
+        return
+      case 'mid':
+        setCurrentMidsDb(gainDb)
+        return
+      case 'high':
+        setCurrentHighDb(gainDb)
+        return
+      default:
+        // do nothing
+        return
+    }
+  }
+
+  function getCurrentEqBandValue(band: EqBand): number | null {
+      switch (band) {
+      case 'low':
+        return currentBassDb
+      case 'mid':
+        return currentMidsDb
+      case 'high':
+        return currentHighDb
+      default:
+        return null
     }
   }
 
