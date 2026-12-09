@@ -7,7 +7,8 @@ const getUserMediaConstraints = (deviceId: string | null): MediaStreamConstraint
       deviceId: deviceId ?? '',
       echoCancellation: false,
       noiseSuppression: false,
-      autoGainControl: false
+      autoGainControl: false,
+      channelCount: 1
     },
     video: false
   }
