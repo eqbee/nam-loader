@@ -2,6 +2,7 @@ import type { NamNode } from "neural-amp-modeler-wasm/engine"
 import { AudioNamEngine } from "./AudioNamEngine"
 import { AudioSource, type AudioInputMode } from "./AudioSource"
 import { AudioSignalChain } from "./AudioSignalChain"
+import type { EqBand } from "./AudioEqualization"
 
 type AudioContextWithOutputSelect = AudioContext & {
   // Limited browser support for setting an output device
@@ -121,6 +122,12 @@ export class AudioEngine {
   setOutputVolume(linearGain: number) {
     if (this.audioContext && linearGain >= 0) {
       this.audioSignalChain?.setOutputVolume(this.audioContext, linearGain)
+    }
+  }
+
+  setEqGain(band: EqBand, gainDb: number) {
+    if (this.audioContext && band) {
+      this.audioSignalChain?.setEqBandGain(this.audioContext, band, gainDb)
     }
   }
 }
