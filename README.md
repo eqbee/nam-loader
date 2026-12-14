@@ -73,3 +73,13 @@ export default defineConfig([
 ])
 
 ```
+
+## Deploying to GitHub Pages
+
+The `main` branch is deployed automatically by the **Deploy to GitHub Pages**
+workflow. In the repository settings, open **Pages** and set the build and
+deployment source to **GitHub Actions**. The live site is
+[https://eqbee.github.io/web-amp/](https://eqbee.github.io/web-amp/).
+
+You can also start a deployment from the **Actions** tab using the workflow's
+**Run workflow** button.
