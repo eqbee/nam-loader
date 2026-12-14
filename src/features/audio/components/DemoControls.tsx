@@ -3,6 +3,7 @@ import { useState } from "react"
 import demoUrl from '../../../assets/demo.wav'
 import { useAudioConsole } from "../AudioConsoleContext"
 import { toast } from "@/components/ui/toast"
+import { PlayIcon, SquareIcon } from "lucide-react"
 
 export function DemoControls() {
   const { isPending, getAudioEngine } = useAudioConsole()
@@ -48,7 +49,10 @@ export function DemoControls() {
 
   return (
     <>
-      <Button onClick={isPlaying ? stop : play} disabled={isLoading || isPending}>{isPlaying ? 'Stop' : 'Play'}</Button>
+      <Button variant="outline" onClick={isPlaying ? stop : play} disabled={isLoading || isPending}>
+        {isPlaying ? (<SquareIcon data-icon="inline-start"/>) : (<PlayIcon data-icon="inline-start"/>)}
+        {isPlaying ? 'Stop' : 'Play'} Demo
+      </Button>
     </>
   )
 }

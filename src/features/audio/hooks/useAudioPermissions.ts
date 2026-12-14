@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react"
 
 const MICROPHONE_PERMISSION: PermissionDescriptor = { name: 'microphone' }
 
-export type MicrophonePermissionStatus = PermissionState | 'unknown' | 'unsupported'
+export type MicrophonePermissionStatus = PermissionState | 'unknown' | 'unsupported' | 'checking'
 
 export function useAudioPermissions() {
-  const [microphonePermissionStatus, setMicrophonePermissionStatus] = useState<MicrophonePermissionStatus | null>('unknown')
+  const [microphonePermissionStatus, setMicrophonePermissionStatus] = useState<MicrophonePermissionStatus | null>('checking')
   const [error, setError] = useState<string | null>(null)
   const [permissionStatus, setPermissionStatus] = useState<PermissionStatus | null>(null)
 

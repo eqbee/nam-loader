@@ -1,120 +1,130 @@
-import { useEffect, useState } from "react"
-import { useAudioPermissions } from "../hooks/useAudioPermissions"
+import { useState } from "react"
 import { SelectContent, Select, SelectTrigger, SelectValue, SelectGroup, SelectItem } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { useAudioDevices } from "../hooks/useAudioDevices"
+import { DEFAULT_AUDIO_DEVICE_ID } from "../hooks/useAudioDevices"
 import { useAudioConsole } from "../AudioConsoleContext"
 import { toast } from "@/components/ui/toast"
-import type { AudioEngine } from "../engine/AudioEngine"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { RadioIcon, RadioOffIcon, TriangleExclamationPointIcon } from "lucide-react"
+import { Label } from "@/components/ui/label"
 
 export function LiveAudioControls() {
-  const { isPending, getAudioEngine } = useAudioConsole()
-  const [selectedInput, setSelectedInput] = useState<string | null>(null)
-  const { microphonePermissionStatus, queryMicrophonePermission, microphonePermissionError } = useAudioPermissions()
-  const { inputDevices, refreshDevices, isLoadingAudioDevices } = useAudioDevices()
+  const { isPending, getAudioEngine, inputDevices, microphonePermissionStatus, microphonePermissionError, isLoadingAudioDevices, refreshDevices, queryMicrophonePermission } = useAudioConsole()
+  const [selectedInput, setSelectedInput] = useState<string | null>(DEFAULT_AUDIO_DEVICE_ID)
+  const [isRecordingLive, setIsRecordingLive] = useState(false)
   const inputDeviceItems = inputDevices?.map(device => ({ label: device.label, value: device.deviceId })) ?? []
 
-  // Fetch permission status on mount
-  useEffect(() => {
-    let isActive = true
-
-    async function checkPermission() {
-      const permissionStatus = await queryMicrophonePermission()
-      if (isActive && permissionStatus === 'granted') {
-        await refreshDevices()
-      }
-    }
-
-    void checkPermission()
-    return () => {
-      isActive = false
-    }
-  }, [queryMicrophonePermission, refreshDevices])
-
-  async function setInput(deviceId: string | null) {
-    setSelectedInput(deviceId)
-    let engine: AudioEngine | null
-
+  async function startAudioStream(deviceId?: string | null) {
+    setIsRecordingLive(true)
     try {
-      engine = await getAudioEngine()
-    } catch (err) {
-      // error already handled within initializeEngine.
-      console.error('Error initializing engine while setting input source:', err instanceof Error ? err.message : 'no additional info')
-      return err // throw error and don't proceed any further
-    }
-
-    try {
-      await engine?.startStream(deviceId)
+      const engine = await getAudioEngine()
+      await engine?.startStream(deviceId ?? selectedInput)
+      await refreshDevices()
     } catch (err) {
       toast.add({
         type: "error",
-        description: "Error setting input source.",
+        description: "Error starting audio stream",
         priority: "high",
       })
-      console.error('Error setting input source:', err instanceof Error ? err.message : 'no additional info')
+      console.error('Error starting live audio stream:', err instanceof Error ? err.message : 'no additional info')
+      setIsRecordingLive(false)
+    }
+  }
+  async function stopAudioStream() {
+    setIsRecordingLive(false)
+    try {
+      const engine = await getAudioEngine()
+      await engine?.endStream()
+    } catch (err) {
+      toast.add({
+        type: "error",
+        description: "Error ending audio stream",
+        priority: "high",
+      })
+      console.error('Error ending live audio stream:', err instanceof Error ? err.message : 'no additional info')
+      setIsRecordingLive(true)
     }
   }
 
-  async function requestMicrophoneAccess() {
-    let engine: AudioEngine | null
-    try {
-      engine = await getAudioEngine()
-    } catch (err) {
-      // error already handled within initializeEngine.
-      console.error('Error initializing engine while requesting mic access:', err instanceof Error ? err.message : 'no additional info')
-      return // don't proceed any further
+  async function setInput(deviceId: string | null) {
+    setSelectedInput(deviceId)
+
+    // if we're already live, kill the stream and start a new one
+    if (isRecordingLive) {
+      await stopAudioStream()
     }
 
-    try {
-      await engine?.startStream(selectedInput)
-    } catch (err) {
-      toast.add({
-        type: "error",
-        description: "Error requesting mic access.",
-        priority: "high",
-      })
-      console.error('Error requesting mic access (by starting live audio stream):', err instanceof Error ? err.message : 'no additional info')
+    // start a new stream with the new input source
+    await startAudioStream(deviceId)
+  }
+
+  async function requestMicrophoneAccess() {
+    if (!isRecordingLive) {
+      // request mic access by attempting to start a live stream
+      startAudioStream()
     }
+
     queryMicrophonePermission()
     refreshDevices()
   }
 
   return (
     <>
-      {microphonePermissionStatus && microphonePermissionStatus !== 'granted' && (
+      {microphonePermissionStatus && !['granted', 'checking'].includes(microphonePermissionStatus) && (
         <div>
-          <div>Microphone access is required for live audio</div>
-          {(['prompt', 'unknown', 'unsupported'].includes(microphonePermissionStatus)) && (
-            <Button onClick={requestMicrophoneAccess}>Request access</Button>
-          )}
-          {microphonePermissionStatus === 'denied' && (
-            <div>Please enable access through your browser.</div>
-          )}
-          {microphonePermissionStatus === 'unsupported' && (
-            <div>This browser does not support checking microphone access. You can still try to request access.</div>
-          )}
-          {microphonePermissionError && (
-            <div>Error fetching microphone permission.</div>
-          )}
+          <Item variant="outline">
+            <ItemMedia variant="icon">
+              <TriangleExclamationPointIcon />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Mic access needed</ItemTitle>
+              <ItemDescription>
+                Microphone access is required for live audio.
+                {microphonePermissionStatus === 'denied' && (
+                  <div>Please enable access through your browser.</div>
+                )}
+                {microphonePermissionStatus === 'unsupported' && (
+                  <div>This browser does not support checking microphone access. You can still try to request access.</div>
+                )}
+                {microphonePermissionError && (
+                  <div>Error fetching microphone permission.</div>
+                )}
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              {(['prompt', 'unknown', 'unsupported'].includes(microphonePermissionStatus)) && (
+                <Button variant="outline" size="sm" onClick={requestMicrophoneAccess}>Request access</Button>
+              )}
+            </ItemActions>
+          </Item>
         </div>
       )}
-      {/* TODO - a "Play/stop" button so user manually starts/stops the stream. That will require some changes to the logic in this component */}
-      <div>
-        <Select items={inputDeviceItems} value={selectedInput} onValueChange={(value: string | null) => setInput(value)} disabled={isLoadingAudioDevices || isPending || inputDeviceItems?.length === 0}>
-          <SelectTrigger>
-            <SelectValue placeholder="Input device" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {inputDeviceItems?.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
+
+      {microphonePermissionStatus && microphonePermissionStatus === 'granted' && (
+        <div className="flex flex-col gap-3">
+          <Button variant="outline" onClick={isRecordingLive ? stopAudioStream : () => startAudioStream(selectedInput)}>
+            {isRecordingLive ? (<RadioOffIcon data-icon="inline-start" />) : (<RadioIcon data-icon="inline-start" />)}
+            {isRecordingLive ? 'Stop' : 'Start'} Audio Capture
+          </Button>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="input-select">Input device</Label>
+            <Select id="input-select" items={inputDeviceItems} value={selectedInput} onValueChange={(value: string | null) => setInput(value)} disabled={isLoadingAudioDevices || isPending || inputDeviceItems?.length === 0}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Input device" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {inputDeviceItems?.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
     </>
   )
 }
