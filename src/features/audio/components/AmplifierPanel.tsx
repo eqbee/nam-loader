@@ -92,14 +92,13 @@ export function AmplifierPanel() {
   return (
     <div className="flex gap-3">
       <div className="flex flex-col flex-1 gap-2">
-        <Label htmlFor="amp select">Amp Model</Label>
+        <Label htmlFor="amp-select">Amp Model</Label>
         <Select
-          id="amp-select"
           items={NAM_PRESET_OPTIONS}
           value={selectedModelId}
           onValueChange={(value) => setModelId(value)}
           disabled={isPending}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="amp-select" className="w-full">
             <SelectValue placeholder="Amplifier model" />
           </SelectTrigger>
           <SelectContent>

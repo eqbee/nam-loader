@@ -8,16 +8,17 @@ import { TooltipProvider } from './components/ui/tooltip'
 function App() {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-      <div className="flex flex-col h-screen">
-        <div className="flex justify-end">
-          <ThemeToggle></ThemeToggle>
+      <TooltipProvider>
+        <div className="flex flex-col h-screen">
+          <div className="flex justify-end">
+            <ThemeToggle></ThemeToggle>
+          </div>
+          <div className="flex justify-center items-center grow">
+            <AudioConsole></AudioConsole>
+          </div>
         </div>
-        <div className="flex justify-center items-center grow">
-          <AudioConsole></AudioConsole>
-        </div>
-      </div>
-      <Toaster />
-      <TooltipProvider></TooltipProvider>
+        <Toaster />
+      </TooltipProvider>
     </ThemeProvider>
   )
 }
