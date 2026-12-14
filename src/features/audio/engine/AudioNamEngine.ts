@@ -1,6 +1,6 @@
 import { NamEngine, type NamNode } from "neural-amp-modeler-wasm/engine"
 import ac30Url from '../../../assets/nam/ac-30.nam?url'
-import fender5150Url from '../../../assets/nam/5150.nam?url'
+import peavy5150Url from '../../../assets/nam/5150.nam?url'
 import jc120Url from '../../../assets/nam/jc-120.nam?url'
 import plexiUrl from '../../../assets/nam/plexi.nam?url'
 import twinReverbUrl from '../../../assets/nam/twin-reverb.nam?url'
@@ -21,7 +21,7 @@ const NAM_PRESET_MAP = new Map<number, string>([
   [2, ac30Url],
   [3, twinReverbUrl],
   [4, jc120Url],
-  [5, fender5150Url],
+  [5, peavy5150Url],
 ])
 
 
