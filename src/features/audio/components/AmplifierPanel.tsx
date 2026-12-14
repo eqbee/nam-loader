@@ -6,6 +6,7 @@ import { toast } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { EQ_DEFAULT_VALUE, EQ_MAX_VALUE, EQ_MIN_VALUE, EQ_STEP_VALUE, type EqBand } from "../engine/AudioEqualization";
+import { Separator } from "@/components/ui/separator";
 
 export function AmplifierPanel() {
   const { isPending, getAudioEngine } = useAudioConsole()
@@ -76,7 +77,7 @@ export function AmplifierPanel() {
   }
 
   function getCurrentEqBandValue(band: EqBand): number | null {
-      switch (band) {
+    switch (band) {
       case 'low':
         return currentBassDb
       case 'mid':
@@ -89,51 +90,73 @@ export function AmplifierPanel() {
   }
 
   return (
-    <div>
-      <Select items={NAM_PRESET_OPTIONS} value={selectedModelId} onValueChange={(value) => setModelId(value)} disabled={isPending}>
-        <SelectTrigger>
-          <SelectValue placeholder="Amplifier model" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {NAM_PRESET_OPTIONS?.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      <Label htmlFor="bass-eq">Bass</Label>
-      <Slider
-        id="bass-eq"
-        disabled={isPending}
-        value={currentBassDb}
-        onValueChange={(gainDb) => setEqBandGain('low', gainDb as number)}
-        min={EQ_MIN_VALUE}
-        max={EQ_MAX_VALUE}
-        step={EQ_STEP_VALUE}
-      ></Slider>
-      <Label htmlFor="mids-eq">Mids</Label>
-      <Slider
-        id="mids-eq"
-        disabled={isPending}
-        value={currentMidsDb}
-        onValueChange={(gainDb) => setEqBandGain('mid', gainDb as number)}
-        min={EQ_MIN_VALUE}
-        max={EQ_MAX_VALUE}
-        step={EQ_STEP_VALUE}
-      ></Slider>
-      <Label htmlFor="high-eq">Treble</Label>
-      <Slider
-        id="high-eq"
-        disabled={isPending}
-        value={currentHighDb}
-        onValueChange={(gainDb) => setEqBandGain('high', gainDb as number)}
-        min={EQ_MIN_VALUE}
-        max={EQ_MAX_VALUE}
-        step={EQ_STEP_VALUE}
-      ></Slider>
+    <div className="flex gap-3">
+      <div className="flex flex-col flex-1 gap-2">
+        <Label htmlFor="amp-select">Amp Model</Label>
+        <Select
+          items={NAM_PRESET_OPTIONS}
+          value={selectedModelId}
+          onValueChange={(value) => setModelId(value)}
+          disabled={isPending}>
+          <SelectTrigger id="amp-select" className="w-full">
+            <SelectValue placeholder="Amplifier model" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {NAM_PRESET_OPTIONS?.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+      <Separator orientation="vertical"/>
+      <div className="flex flex-col flex-1 gap-2">
+        <Label htmlFor="eq-panel">Equalization</Label>
+        <div id="eq-panel" className="flex flex-row gap-4 justify-center w-full align-middle">
+          <div className="grid gap-2">
+            <Label htmlFor="bass-eq">Bass</Label>
+            <Slider
+              id="bass-eq"
+              disabled={isPending}
+              value={currentBassDb}
+              onValueChange={(gainDb) => setEqBandGain('low', gainDb as number)}
+              min={EQ_MIN_VALUE}
+              max={EQ_MAX_VALUE}
+              step={EQ_STEP_VALUE}
+              orientation="vertical"
+            ></Slider>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="mids-eq">Mids</Label>
+            <Slider
+              id="mids-eq"
+              disabled={isPending}
+              value={currentMidsDb}
+              onValueChange={(gainDb) => setEqBandGain('mid', gainDb as number)}
+              min={EQ_MIN_VALUE}
+              max={EQ_MAX_VALUE}
+              step={EQ_STEP_VALUE}
+              orientation="vertical"
+            ></Slider>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="high-eq">Treble</Label>
+            <Slider
+              id="high-eq"
+              disabled={isPending}
+              value={currentHighDb}
+              onValueChange={(gainDb) => setEqBandGain('high', gainDb as number)}
+              min={EQ_MIN_VALUE}
+              max={EQ_MAX_VALUE}
+              step={EQ_STEP_VALUE}
+              orientation="vertical"
+            ></Slider>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

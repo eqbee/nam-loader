@@ -1,10 +1,18 @@
 import { createContext, use } from "react";
 import type { AudioEngine } from "./engine/AudioEngine";
+import type { MicrophonePermissionStatus } from "./hooks/useAudioPermissions";
+import type { AudioDeviceLists } from "./hooks/useAudioDevices";
 
 export interface AudioConsoleContextValue {
   isPending: boolean
-  canChangeOutputDevices: boolean
   getAudioEngine: () => Promise<AudioEngine | null>
+  microphonePermissionStatus: MicrophonePermissionStatus | null
+  microphonePermissionError: string | null
+  inputDevices: MediaDeviceInfo[] | null
+  outputDevices: MediaDeviceInfo[] | null
+  isLoadingAudioDevices: boolean
+  refreshDevices: () => Promise<AudioDeviceLists>
+  queryMicrophonePermission: () => Promise<MicrophonePermissionStatus | null>
 }
 
 export const AudioConsoleContext = createContext<AudioConsoleContextValue | null>(null)
