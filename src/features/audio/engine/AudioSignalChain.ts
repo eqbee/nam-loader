@@ -1,6 +1,6 @@
-import type { NamNode } from "neural-amp-modeler-wasm/engine"
 import { AudioVolume } from "./AudioVolume"
 import { AudioEqualization, EQ_DEFAULT_VALUE, EQ_HIGH_FREQUENCY, EQ_LOW_FREQUENCY, EQ_MID_FREQUENCY, EQ_MID_Q_VALUE, type EqBand } from "./AudioEqualization"
+import type { AudioAmplifierRig } from "./AudioAmplifier"
 
 const HIGH_PASS_FREQUENCY = 80
 const LOW_PASS_FREQUENCY = 8000
@@ -19,7 +19,7 @@ export class AudioSignalChain {
   private highEqNode: BiquadFilterNode | null = null
   private source: AudioBufferSourceNode | MediaStreamAudioSourceNode | null = null
 
-  initializeSignalChain(context: AudioContext | null, namNode: NamNode | null) {
+  initializeSignalChain(context: AudioContext | null, ampRig: AudioAmplifierRig | null) {
     if (!context) return
 
     this.inputVolumeGainNode = context.createGain()
@@ -61,12 +61,13 @@ export class AudioSignalChain {
 
     this.inputVolumeGainNode.connect(preampHighPassFilter)
 
-    if (namNode) { // connect the "amp" and EQ
+    if (ampRig && ampRig.headNode && ampRig.cabinetNode) { // connect the "amp" and EQ
       preampHighPassFilter
-        .connect(namNode)
+        .connect(ampRig.headNode)
         .connect(this.lowEqNode)
         .connect(this.midEqNode)
         .connect(this.highEqNode)
+        .connect(ampRig.cabinetNode)
         .connect(postampLowPassFilter)
     } else {
       preampHighPassFilter.connect(postampLowPassFilter)
