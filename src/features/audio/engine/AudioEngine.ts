@@ -1,8 +1,7 @@
-import type { NamNode } from "neural-amp-modeler-wasm/engine"
-import { AudioNamEngine } from "./AudioNamEngine"
 import { AudioSource, type AudioInputMode } from "./AudioSource"
 import { AudioSignalChain } from "./AudioSignalChain"
 import type { EqBand } from "./AudioEqualization"
+import { AudioAmplifier, type AudioAmplifierRig } from "./AudioAmplifier"
 
 type AudioContextWithOutputSelect = AudioContext & {
   // Limited browser support for setting an output device
@@ -21,7 +20,7 @@ export class AudioEngine {
   private audioContext: AudioContext | AudioContextWithOutputSelect | null = null
   private audioSource: AudioSource = new AudioSource()
   private audioSignalChain: AudioSignalChain = new AudioSignalChain()
-  private namNode: NamNode | null = null
+  private audioAmpRig: AudioAmplifierRig | null = null
   private _canChangeOutputDevice: boolean = false
   private isDisposed = false
   
@@ -38,17 +37,17 @@ export class AudioEngine {
     this._canChangeOutputDevice = this.doesBrowserSupportOutputSelection(context)
     this.audioContext = this._canChangeOutputDevice ? context as AudioContextWithOutputSelect : context
   }
-  private async initializeNamNode(modelId?: number) {
-    if (this.audioContext && !this.namNode) {
-      this.namNode = await AudioNamEngine.createNamNode(this.audioContext, modelId)
+  private async initializeAmplifierRig(modelId?: number) {
+    if (this.audioContext && !this.audioAmpRig) {
+      this.audioAmpRig = await AudioAmplifier.createAudioAmplifier(this.audioContext, modelId)
     }
   }
 
   static async create(): Promise<AudioEngine> {
     const engine = new AudioEngine()
     await engine.initializeAudioContext()
-    await engine.initializeNamNode()
-    engine.audioSignalChain?.initializeSignalChain(engine.audioContext, engine.namNode)
+    await engine.initializeAmplifierRig()
+    engine.audioSignalChain?.initializeSignalChain(engine.audioContext, engine.audioAmpRig)
     return engine
   }
 
@@ -58,9 +57,9 @@ export class AudioEngine {
     }
 
     this.isDisposed = true
-    if (this.namNode) {
-      await AudioNamEngine.disposeNamNode(this.namNode)
-      this.namNode = null
+    if (this.audioAmpRig) {
+      await AudioAmplifier.disposeAmplifier(this.audioAmpRig)
+      this.audioAmpRig = null
     }
 
     if (this.audioContext && this.audioContext.state !== 'closed') {
@@ -76,11 +75,11 @@ export class AudioEngine {
     await (this.audioContext as AudioContextWithOutputSelect).setSinkId(deviceId ?? '')
   }
 
-  async setNamModel(modelId: number) {
-    if (!this.namNode) {
+  async setAmpModel(modelId: number) {
+    if (!this.audioContext || !this.audioAmpRig) {
       return
     }
-    await AudioNamEngine.loadNamModel(this.namNode, modelId)
+    await AudioAmplifier.loadAmpModel(this.audioContext, this.audioAmpRig, modelId)
   }
 
   private async playSource(inputMode: AudioInputMode) {

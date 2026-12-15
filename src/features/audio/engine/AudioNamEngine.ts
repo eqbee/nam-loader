@@ -1,29 +1,18 @@
 import { NamEngine, type NamNode } from "neural-amp-modeler-wasm/engine"
-import ac30Url from '../../../assets/nam/ac-30.nam?url'
-import peavey5150Url from '../../../assets/nam/5150.nam?url'
-import jc120Url from '../../../assets/nam/jc-120.nam?url'
-import plexiUrl from '../../../assets/nam/plexi.nam?url'
-import twinReverbUrl from '../../../assets/nam/twin-reverb.nam?url'
-
-export const DEFAULT_NAM_PRESET_ID = -1
-
-export const NAM_PRESET_OPTIONS = [
-  { label: 'Clean', value: DEFAULT_NAM_PRESET_ID },
-  { label: 'Plexi', value: 1 },
-  { label: 'AC30', value: 2 },
-  { label: 'Twin Reverb', value: 3 },
-  { label: 'JC-120', value: 4 },
-  { label: '5150', value: 5 },
-]
+import peavey5150Url from '../../../assets/amps/5150/5150-amp.nam?url'
+import customDeluxeUrl from '../../../assets/amps/custom-deluxe/custom-deluxe-amp.nam?url'
+import orangeUrl from '../../../assets/amps/orange/orange-amp.nam?url'
+import plexiUrl from '../../../assets/amps/plexi/plexi-amp.nam?url'
+import princetonUrl from '../../../assets/amps/princeton/princeton-amp.nam?url'
+import { AmplifierModelId, DEFAULT_AMP_PRESET_ID } from "./AudioAmpModel"
 
 const NAM_PRESET_MAP = new Map<number, string>([
-  [1, plexiUrl],
-  [2, ac30Url],
-  [3, twinReverbUrl],
-  [4, jc120Url],
-  [5, peavey5150Url],
+  [AmplifierModelId.Plexi, plexiUrl],
+  [AmplifierModelId.Orange, orangeUrl],
+  [AmplifierModelId.CustomDeluxe, customDeluxeUrl],
+  [AmplifierModelId.Princeton, princetonUrl],
+  [AmplifierModelId.Peavey5150, peavey5150Url],
 ])
-
 
 export class AudioNamEngine {
   static async createNamNode(context: AudioContext, modelId?: number): Promise<NamNode> {
@@ -36,8 +25,10 @@ export class AudioNamEngine {
     return namNode
   }
   static async loadNamModel(namNode: NamNode, modelId: number) {
+    if (!namNode) return
+
     // Default (Clean) is playback with no model loaded
-    if (modelId === DEFAULT_NAM_PRESET_ID) {
+    if (modelId === DEFAULT_AMP_PRESET_ID) {
       await namNode.unloadModel()
       return
     }

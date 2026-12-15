@@ -1,16 +1,16 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
-import { DEFAULT_NAM_PRESET_ID, NAM_PRESET_OPTIONS } from "../engine/AudioNamEngine";
 import { useAudioConsole } from "../AudioConsoleContext";
 import { toast } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { EQ_DEFAULT_VALUE, EQ_MAX_VALUE, EQ_MIN_VALUE, EQ_STEP_VALUE, type EqBand } from "../engine/AudioEqualization";
 import { Separator } from "@/components/ui/separator";
+import { DEFAULT_AMP_PRESET_ID, AMP_PRESET_OPTIONS } from "../engine/AudioAmpModel";
 
 export function AmplifierPanel() {
   const { isPending, getAudioEngine } = useAudioConsole()
-  const [selectedModelId, setSelectedModelId] = useState<number>(DEFAULT_NAM_PRESET_ID)
+  const [selectedModelId, setSelectedModelId] = useState<number>(DEFAULT_AMP_PRESET_ID)
   const [currentBassDb, setCurrentBassDb] = useState<number>(EQ_DEFAULT_VALUE)
   const [currentMidsDb, setCurrentMidsDb] = useState<number>(EQ_DEFAULT_VALUE)
   const [currentHighDb, setCurrentHighDb] = useState<number>(EQ_DEFAULT_VALUE)
@@ -25,7 +25,7 @@ export function AmplifierPanel() {
     try {
       setSelectedModelId(value)
       const engine = await getAudioEngine()
-      await engine?.setNamModel(value)
+      await engine?.setAmpModel(value)
     } catch (err) {
       // user-facing error message
       toast.add({
@@ -94,7 +94,7 @@ export function AmplifierPanel() {
       <div className="flex flex-col flex-1 gap-2">
         <Label htmlFor="amp-select">Amp Model</Label>
         <Select
-          items={NAM_PRESET_OPTIONS}
+          items={AMP_PRESET_OPTIONS}
           value={selectedModelId}
           onValueChange={(value) => setModelId(value)}
           disabled={isPending}>
@@ -103,7 +103,7 @@ export function AmplifierPanel() {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {NAM_PRESET_OPTIONS?.map((item) => (
+              {AMP_PRESET_OPTIONS?.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
