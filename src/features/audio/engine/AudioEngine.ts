@@ -57,6 +57,10 @@ export class AudioEngine {
     }
 
     this.isDisposed = true
+
+    this.audioSignalChain?.stopSource()
+    this.audioSource?.disposeStream()
+
     if (this.audioAmpRig) {
       await AudioAmplifier.disposeAmplifier(this.audioAmpRig)
       this.audioAmpRig = null
@@ -92,7 +96,7 @@ export class AudioEngine {
   async playDemo(sourceUrl: string) {
     if (this.audioContext && this.audioSource) {
       await this.audioSource.loadAudioBuffer(this.audioContext, sourceUrl)
-      this.playSource('demo')
+      await this.playSource('demo')
     }
   }
 
@@ -103,7 +107,7 @@ export class AudioEngine {
   async startStream(inputDeviceId: string | null) {
     if (this.audioContext && this.audioSource) {
       await this.audioSource.loadMediaStream(inputDeviceId)
-      this.playSource('live')
+      await this.playSource('live')
     }
   }
 

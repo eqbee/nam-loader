@@ -41,6 +41,10 @@ export class AudioNamEngine {
 
     try {
       const response = await fetch(namUrl)
+      if (!response.ok) {
+        throw new Error(`Failed to load nam: ${response.status}`)
+      }
+
       const modelJson = await response.text()
       await namNode.loadModel(modelJson)
     } catch (err) {

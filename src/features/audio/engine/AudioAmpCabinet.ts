@@ -37,6 +37,10 @@ export class AudioAmpCabinet {
 
     try {
       const response = await fetch(irUrl)
+      if (!response.ok) {
+        throw new Error(`Failed to load ir: ${response.status}`)
+      }
+
       const buffer = await response.arrayBuffer()
       node.normalize = true
       node.buffer = await context.decodeAudioData(buffer)
