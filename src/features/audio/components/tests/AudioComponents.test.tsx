@@ -171,7 +171,7 @@ describe('Audio components', () => {
     render(<DemoControls />)
 
     fireEvent.click(screen.getByRole('button', { name: /Play Demo/i }))
-    await vi.waitFor(() => expect(engine.playDemo).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(engine.playDemo).toHaveBeenCalledWith(expect.stringMatching(/demo\.wav$/)))
 
     fireEvent.click(screen.getByRole('button', { name: /Stop/i }))
     await vi.waitFor(() => expect(engine.stopDemoPlayback).toHaveBeenCalledOnce())

@@ -19,7 +19,7 @@ export class MockAudioNode {
   normalize = false
   buffer: MockAudioBuffer | null = null
   type = ''
-  connect = vi.fn().mockReturnThis()
+  connect = vi.fn((destination: MockAudioNode) => destination)
   disconnect = vi.fn()
 }
 

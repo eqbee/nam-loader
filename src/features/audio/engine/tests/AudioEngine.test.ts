@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MockAudioContext, installWebAudioMocks } from '@/test/mocks/webAudio'
-import { mockMediaDevices } from '@/test/mocks/mediaDevices'
+import { MockAudioContext, MockAudioNode, installWebAudioMocks } from '@/test/mocks/webAudio'
+import { MockMediaStream, MockMediaStreamTrack, mockMediaDevices } from '@/test/mocks/mediaDevices'
 
 vi.mock('../AudioAmplifier', () => ({
   AudioAmplifier: {
@@ -24,8 +24,8 @@ describe('AudioEngine', () => {
       arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     }))
     vi.mocked(AudioAmplifier.createAudioAmplifier).mockResolvedValue({
-      headNode: {} as never,
-      cabinetNode: {} as never,
+      headNode: new MockAudioNode() as never,
+      cabinetNode: new MockAudioNode() as never,
     })
   })
 
@@ -46,6 +46,12 @@ describe('AudioEngine', () => {
     await engine.setAmpModel(2)
 
     expect(context.setSinkId).toHaveBeenCalledWith('speakers')
+    const inputGain = context.createGain.mock.results[0].value
+    const outputGain = context.createGain.mock.results[1].value
+    const lowEq = context.createBiquadFilter.mock.results[2].value
+    expect(inputGain.gain.setTargetAtTime).toHaveBeenCalledWith(0.5, 1, 0.02)
+    expect(outputGain.gain.setTargetAtTime).toHaveBeenCalledWith(0.25, 1, 0.02)
+    expect(lowEq.gain.setTargetAtTime).toHaveBeenCalledWith(4, 1, 0.015)
     expect(AudioAmplifier.loadAmpModel).toHaveBeenCalledWith(context, expect.anything(), 2)
   })
 
@@ -54,6 +60,10 @@ describe('AudioEngine', () => {
 
     await engine.playDemo('/demo.wav')
     await engine.stopDemoPlayback()
+
+    const source = context.createBufferSource.mock.results.at(-1)?.value
+    expect(source.start).toHaveBeenCalledOnce()
+    expect(source.stop).toHaveBeenCalledOnce()
   })
 
   it('starts and ends live audio capture', async () => {
@@ -61,6 +71,24 @@ describe('AudioEngine', () => {
 
     await engine.startStream('interface-1')
     await engine.endStream()
+
+    expect(context.createMediaStreamSource).toHaveBeenCalledOnce()
+  })
+
+  it('disposes an active microphone capture and stops its media tracks', async () => {
+    const track = new MockMediaStreamTrack()
+    mockMediaDevices({
+      getUserMedia: vi.fn().mockResolvedValue(new MockMediaStream([track])),
+    })
+    const engine = await AudioEngine.create()
+
+    await engine.startStream('interface-1')
+    await engine.dispose()
+
+    expect(context.createMediaStreamSource).toHaveBeenCalledOnce()
+    expect(track.stop).toHaveBeenCalledOnce()
+    expect(AudioAmplifier.disposeAmplifier).toHaveBeenCalledOnce()
+    expect(context.close).toHaveBeenCalledOnce()
   })
 
   it('disposes sources, amplifier resources, and the audio context', async () => {

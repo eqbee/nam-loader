@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const engineMocks = vi.hoisted(() => ({
@@ -95,7 +95,15 @@ import { AudioConsole } from '../AudioConsole'
 
 describe('AudioConsole', () => {
   beforeEach(() => {
+    engineMocks.create.mockReset()
+    engineMocks.engine.dispose.mockReset()
+    engineMocks.engine.endStream.mockReset()
+    engineMocks.engine.stopDemoPlayback.mockReset()
     engineMocks.create.mockResolvedValue(engineMocks.engine)
+    hookMocks.permissions.queryMicrophonePermission.mockReset()
+    hookMocks.permissions.queryMicrophonePermission.mockResolvedValue('granted')
+    hookMocks.devices.refreshDevices.mockReset()
+    hookMocks.devices.refreshDevices.mockResolvedValue({ inputDevices: [], outputDevices: [] })
   })
 
   it('initializes the engine lazily and prevents duplicate initialization', async () => {
@@ -122,5 +130,37 @@ describe('AudioConsole', () => {
     fireEvent.click(demoSwitch)
 
     await waitFor(() => expect(engineMocks.engine.stopDemoPlayback).toHaveBeenCalled())
+  })
+
+  it('disposes the initialized engine when the console unmounts', async () => {
+    const { unmount } = render(<AudioConsole />)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Demo mode' }))
+    await waitFor(() => expect(engineMocks.create).toHaveBeenCalledOnce())
+    await waitFor(() => expect(screen.getByText('Input mode: demo')).toBeInTheDocument())
+
+    unmount()
+
+    expect(engineMocks.engine.dispose).toHaveBeenCalledOnce()
+  })
+
+  it('disposes an engine that finishes initializing after unmount', async () => {
+    let resolveInitialization!: (engine: typeof engineMocks.engine) => void
+    engineMocks.create.mockReturnValue(new Promise(resolve => {
+      resolveInitialization = resolve
+    }))
+    const { unmount } = render(<AudioConsole />)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Demo mode' }))
+    await waitFor(() => expect(engineMocks.create).toHaveBeenCalledOnce())
+
+    unmount()
+
+    await act(async () => {
+      resolveInitialization(engineMocks.engine)
+      await Promise.resolve()
+    })
+
+    expect(engineMocks.engine.dispose).toHaveBeenCalledOnce()
   })
 })
