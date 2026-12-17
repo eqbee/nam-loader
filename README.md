@@ -157,6 +157,9 @@ The `--legacy-peer-deps` flag accommodates the React peer dependency declared by
 | `npm run dev` | Start the local development server |
 | `npm run build` | Type-check and generate a production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the unit test suite once |
+| `npm run test:watch` | Run unit tests in watch mode |
+| `npm run test:coverage` | Run unit tests and generate terminal and HTML coverage reports |
 | `npm run preview` | Preview the production build locally |
 
 ## Continuous Integration and Deployment
@@ -200,6 +203,8 @@ See [GitHub Issues](https://github.com/eqbee/web-amp/issues) for bug reports, fe
 The application's architecture was designed and its implementation written by hand. AI tools were intentionally used to support research, learning, and code quality rather than generate application code.
 
 GitHub Copilot was used for initial repository setup, documentation research, technical discussions, and exploring best practices for React and the Web Audio API.
+
+AI tools were also used to assist with unit test development, with test strategy, coverage decisions, and review performed manually.
 
 A reusable PR review skill was also developed with AI assistance to support both manual and automated code reviews, including a Gemini-powered GitHub Actions workflow.
 
