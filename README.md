@@ -1,5 +1,7 @@
 # Web Amp
 
+[![CI](https://github.com/eqbee/web-amp/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/eqbee/web-amp/actions/workflows/ci.yaml)
+
 **Plug in. Dial in your tone. Play.**
 
 Web Amp is a free, browser-based guitar amplifier simulator powered by Neural Amp Modeler (NAM) and the Web Audio API. Connect your guitar through an audio interface, select an amplifier, and start playing without installing dedicated software.
