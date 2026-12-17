@@ -22,4 +22,4 @@
 | `src/assets/amps/princeton/princeton-amp.nam` | [Tone3000: Fender '62 Princeton Chris Stapleton Edition V2](https://www.tone3000.com/tones/fender-62-princeton-chris-stapleton-edition-v2-5650) | danielnguyen | Creative Commons Attribution (CC BY) |
 | `src/assets/amps/custom-deluxe/custom-deluxe-amp.nam` | [Tone3000: Fender '57 Custom Deluxe A1 Conversion](https://www.tone3000.com/tones/fender-57-custom-deluxe-a1-conversion-5590) | danielnguyen | Creative Commons Attribution (CC BY) |
 | `src/assets/amps/5150/5150-amp.nam` | [Tone3000: 5150 Green Channel](https://www.tone3000.com/tones/5150-green-channel-5446) | viciousaudio | Creative Commons Attribution (CC BY) |
-| `src/assets/amps/plexi/plexi-amp.nam` | [Tone3000: Marshall Jubilee 2555X](https://www.tone3000.com/tones/marshall-jubilee-2555x-5730) | cobraska | Creative Commons Attribution (CC BY) |
+| `src/assets/amps/plexi/plexi.nam` | [Tone3000: 1968 KT66 Marshall Plexi Style Amp V20](https://www.tone3000.com/tones/1968-kt66-marshall-plexi-style-amp-v20-6806) | ezlemoen | Creative Commons Attribution (CC BY) |
