@@ -16,12 +16,27 @@ import { useAudioDevices } from "./hooks/useAudioDevices";
 export function AudioConsole() {
   const audioEngineRef = useRef<AudioEngine | null>(null)
   const audioEngineInitializationRef = useRef<Promise<AudioEngine | null>>(null)
+  const isMountedRef = useRef(true)
   const [isPending, setIsPending] = useState(false)
   const [canChangeOutputDevices, setCanChangeOutputDevices] = useState(false)
   const [isDemoModeEnabled, setIsDemoModeEnabled] = useState(false)
   const [selectedInputMode, changeSelectedInputMode] = useState<AudioInputMode>(DEFAULT_INPUT_MODE)
   const { microphonePermissionStatus, queryMicrophonePermission, microphonePermissionError } = useAudioPermissions()
   const { inputDevices, outputDevices, refreshDevices, isLoadingAudioDevices } = useAudioDevices()
+
+  // Dispose AudioEngine on unmount
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+
+      const engine = audioEngineRef.current
+      if (engine) {
+        void engine.dispose()
+      }
+      audioEngineRef.current = null
+    }
+  }, [])
 
   // Fetch permission status on mount
   useEffect(() => {
@@ -48,13 +63,21 @@ export function AudioConsole() {
 
     const initializeAudioEngine = AudioEngine.create()
       .then(engine => {
+        if (!isMountedRef.current) {
+          void engine.dispose()
+          return null
+        }
+
         audioEngineRef.current = engine
         setCanChangeOutputDevices(engine.canChangeOutputDevices)
         return engine
       })
       .finally(() => {
         audioEngineInitializationRef.current = null
-        setIsPending(false)
+
+        if (isMountedRef.current) {
+          setIsPending(false)
+        }
       })
 
     audioEngineInitializationRef.current = initializeAudioEngine

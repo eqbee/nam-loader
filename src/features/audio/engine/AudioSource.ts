@@ -30,9 +30,17 @@ export class AudioSource {
   }
 
   async loadMediaStream(deviceId: string | null) {
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getUserMedia !== 'function'
+    ) {
+      throw new Error('Live audio capture is unsupported in this browser')
+    }
+
     if (!this.mediaStream || this.streamInputDeviceId !== deviceId) {
       this.disposeStream() // dispose any existing stream
-      this.mediaStream = await navigator?.mediaDevices?.getUserMedia(getUserMediaConstraints(deviceId))
+      this.mediaStream = await navigator.mediaDevices.getUserMedia(getUserMediaConstraints(deviceId))
       this.streamInputDeviceId = deviceId
     }
   }
@@ -40,6 +48,10 @@ export class AudioSource {
     // decoding audio data is resource heavy. Only do it in the event the source has changed
     if (context && this.sourceUrl !== sourceUrl) {
       const sourceResponse = await fetch(sourceUrl)
+      if (!sourceResponse.ok) {
+        throw new Error(`Failed to load wav: ${sourceResponse.status}`)
+      }
+
       const buffer = await context.decodeAudioData(
         await sourceResponse.arrayBuffer()
       )
@@ -64,9 +76,10 @@ export class AudioSource {
   disposeStream() {
     if (this.source instanceof MediaStreamAudioSourceNode) {
       this.source.disconnect()
-      this.mediaStream?.getTracks()?.forEach(track => track.stop())
-      this.mediaStream = null
-      this.streamInputDeviceId = null
     }
+    this.source = null
+    this.mediaStream?.getTracks()?.forEach(track => track.stop())
+    this.mediaStream = null
+    this.streamInputDeviceId = null
   }
 }
